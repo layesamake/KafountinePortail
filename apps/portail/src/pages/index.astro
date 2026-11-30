@@ -4,7 +4,7 @@ import { getPortalActualites, getPortalSettings, getPortalZones, stripHtml } fro
 
 const settings = await getPortalSettings();
 const zones = await getPortalZones();
-const actualites = await getPortalActualites();
+const actualites = await getPortalActualites({ showExpiredFallback: true });
 ---
 <Base title="Votre commune, vos services">
   <section class="hero-section">

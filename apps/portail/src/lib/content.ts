@@ -366,7 +366,7 @@ export async function getPortalAlerts(): Promise<PortalAlert[]> {
   return Array.isArray(alerts) ? alerts : [];
 }
 
-export async function getPortalActualites(): Promise<PortalActualite[]> {
+export async function getPortalActualites(options: { showExpiredFallback?: boolean } = {}): Promise<PortalActualite[]> {
   const actualites = await fetchCmsJson<PortalActualite[]>('/wp-json/wp/v2/actualites?per_page=12&orderby=date&order=desc');
   if (!Array.isArray(actualites)) return [];
 
@@ -374,12 +374,17 @@ export async function getPortalActualites(): Promise<PortalActualite[]> {
   const isFeatured = (value: boolean | string | undefined): boolean =>
     value === true || value === '1' || value === 'true' || value === 'oui' || value === 'yes';
 
-  return actualites
+  const sorted = actualites
+    .sort((a, b) => Number(isFeatured(b.acf?.a_la_une)) - Number(isFeatured(a.acf?.a_la_une)));
+  const active = sorted
     .filter((actualite) => {
       const expiration = actualite.acf?.date_expiration;
       return !expiration || Number.isNaN(Date.parse(expiration)) || Date.parse(expiration) >= now;
-    })
-    .sort((a, b) => Number(isFeatured(b.acf?.a_la_une)) - Number(isFeatured(a.acf?.a_la_une)));
+    });
+
+  // L’accueil doit rester informatif si toutes les actualités ont dépassé leur date
+  // d’expiration. Les pages d’archives continuent, elles, à respecter ce filtre.
+  return active.length > 0 || !options.showExpiredFallback ? active : sorted;
 }
 
 export async function getPortalDemarches(): Promise<PortalDemarche[]> {
