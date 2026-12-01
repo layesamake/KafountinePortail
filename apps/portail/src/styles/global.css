@@ -48,14 +48,19 @@ button, input, select, textarea { font: inherit; }
 .utility-inner a { color: #fff; font-weight: 700; }
 
 .site-header { background: rgb(255 253 249 / 95%); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; backdrop-filter: blur(14px); }
-.header-inner { min-height: 82px; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
+.header-inner { min-height: 82px; display: flex; justify-content: space-between; align-items: center; gap: 28px; }
 .brand { display: inline-flex; align-items: center; gap: 11px; color: var(--navy); min-width: max-content; }
+.header-inner .brand { justify-self: start; }
 .brand-logo { display: block; width: 184px; height: 68px; object-fit: contain; object-position: center; background: #fff; }
 .brand-mark { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--navy); color: #fff; font-family: Georgia, serif; font-size: 1.65rem; font-weight: 700; }
 .brand-text { display: grid; gap: 1px; }
-.brand-text strong { font-size: .98rem; line-height: 1.2; }
-.brand-text small { color: var(--muted); font-size: .67rem; letter-spacing: .08em; text-transform: uppercase; }
-nav { display: flex; align-items: center; justify-content: flex-end; gap: 20px; font-size: .87rem; font-weight: 700; }
+.brand-emblem { display: block; width: 62px; height: 63px; object-fit: contain; border-radius: 50%; }
+.brand-text small { letter-spacing: .04em; text-transform: none; font-size: .78rem; color: var(--muted); }
+.brand-text strong { font-family: Georgia, "Times New Roman", serif; font-size: 1.45rem; line-height: 1; color: var(--navy-dark); letter-spacing: .01em; }
+.brand-text em { font-style: normal; color: #d9531e; font-size: .66rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.footer-logo { display: block; width: 92px; height: auto; margin-bottom: 18px; padding: 8px; border-radius: 12px; background: #fff; }
+nav { display: flex; align-items: center; justify-content: center; gap: 20px; font-size: .87rem; font-weight: 700; }
+.header-inner nav { grid-column: 2; }
 nav a { color: var(--muted); padding-block: 8px; }
 nav a[aria-current="page"] { color: var(--navy); }
 .nav-action { background: var(--gold); border-radius: 999px; color: var(--navy-dark) !important; padding: 10px 15px; }
@@ -236,6 +241,7 @@ dd { margin: 0; color: var(--navy); font-weight: 800; text-align: right; }
   .utility-inner { min-height: 32px; font-size: .72rem; }
   .utility-inner a { display: none; }
   .header-inner { min-height: 70px; }
+  .header-inner { display: flex; justify-content: space-between; }
   nav { display: none; }
   .site-header.menu-open nav { display: grid; position: absolute; top: 100%; left: 0; right: 0; gap: 0; padding: 12px 14px 18px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--paper); box-shadow: var(--shadow); }
   .site-header.menu-open nav a { padding: 12px 0; }
