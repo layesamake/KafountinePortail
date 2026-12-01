@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import '../../styles/project.css';
 import { getPortalProjects, getPortalZones, projectDetails } from '../../lib/content';
 
 export async function getStaticPaths() {
@@ -18,34 +19,52 @@ const fmt = (value?: string) => {
   return new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' }).format(new Date(y, m - 1, day));
 };
 const facts: [string, string][] = [
-  ['Statut', [d.urgent ? 'Urgent' : '', d.statut ?? ''].filter(Boolean).join(' · ')],
   ['Démarrage', fmt(d.demarrage)],
   ['Fin prévue / réalisée', fmt(d.fin)],
   ['Budget total', d.budget ?? ''],
   ['Maître d’ouvrage', d.maitreOuvrage ?? ''],
   ['Villages et zones', zones.join(', ')],
 ].filter(([, value]) => value) as [string, string][];
+const hasContent = project.content.rendered.replace(/<[^>]*>/g, '').trim().length > 0;
 ---
 <Base title={project.title.rendered} description={project.excerpt.rendered.replace(/<[^>]*>/g, '').trim()}>
-  <section class="page-hero">
-    <div class="container narrow">
-      <p class="eyebrow">PROJET MUNICIPAL</p>
+  <section class="project-hero">
+    <div class="container">
+      <nav class="project-crumbs" aria-label="Fil d’Ariane">
+        <a href="/">Accueil</a><span aria-hidden="true">/</span><a href="/projets/">Projets</a>
+      </nav>
+      <p class="project-kicker">Projet municipal</p>
       <h1 set:html={project.title.rendered}></h1>
-      <div class="cms-content" set:html={project.excerpt.rendered || project.content.rendered}></div>
+      {(d.statut || d.urgent) && (
+        <p class="project-tags">
+          {d.statut && <span class="project-tag">{d.statut}</span>}
+          {d.urgent && <span class="project-tag project-tag-urgent">Prioritaire</span>}
+        </p>
+      )}
     </div>
   </section>
-  <section class="section">
-    <div class="container narrow">
-      {facts.length > 0 && (
-        <article class="content-card">
-          <dl>{facts.map(([label, value]) => <><dt><strong>{label}</strong></dt><dd>{value}</dd></>)}</dl>
+
+  <section class="project-body">
+    <div class="container project-layout">
+      <div class="project-main">
+        <article class="project-panel">
+          <h2>Présentation</h2>
+          <div class="cms-content" set:html={hasContent ? project.content.rendered : project.excerpt.rendered}></div>
         </article>
-      )}
-      <article class="content-card cms-content" set:html={project.content.rendered}></article>
-      {d.financement && <article class="content-card"><h2>Financement</h2><p style="white-space: pre-line">{d.financement}</p></article>}
-      {d.etapes && <article class="content-card"><h2>Étapes et avancement</h2><p style="white-space: pre-line">{d.etapes}</p></article>}
-      {d.document && <p><a class="button" href={d.document.url} rel="noopener">{d.document.label}</a></p>}
-      <a class="button button-secondary" href="/projets/">← Retour aux projets</a>
+        {d.financement && <article class="project-panel"><h2>Financement</h2><p class="project-pre">{d.financement}</p></article>}
+        {d.etapes && <article class="project-panel"><h2>Étapes et avancement</h2><p class="project-pre">{d.etapes}</p></article>}
+      </div>
+
+      <aside class="project-aside">
+        {facts.length > 0 && (
+          <div class="project-facts">
+            <h2>En bref</h2>
+            <dl>{facts.map(([label, value]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+          </div>
+        )}
+        {d.document && <a class="project-doc" href={d.document.url} rel="noopener">{d.document.label} ↗</a>}
+        <a class="project-back" href="/projets/">← Tous les projets</a>
+      </aside>
     </div>
   </section>
 </Base>
