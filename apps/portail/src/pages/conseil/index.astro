@@ -72,6 +72,40 @@ const withoutPhoto: Councillor[] = [...memberByKey.values()].map((member) => ({
 }));
 
 const councillors = [...withPhoto, ...withoutPhoto];
+
+interface BureauMember {
+  role: string;
+  name: string;
+  detail: string;
+  photo?: string;
+  href?: string;
+}
+
+// Lien vers la fiche d’un élu, retrouvée par son nom (avec la table des variantes).
+const memberHref = (name: string) => {
+  const key = nameKey(name);
+  const member = members.find((item) => {
+    const itemKey = nameKey(item.title.rendered);
+    return (aliases[itemKey] ?? itemKey) === key;
+  });
+  return member ? `/conseil/elus/${member.slug}/` : undefined;
+};
+
+const mayor: BureauMember = {
+  role: 'Maire',
+  name: 'David DIATTA',
+  detail: 'Président du Conseil municipal',
+  photo: '/david-diatta-nettoyee.png',
+  href: memberHref('David DIATTA'),
+};
+
+const deputies: BureauMember[] = [
+  { role: '1re adjointe au maire', name: 'Diénéba SAMBOU', photo: '/images/conseil/dienaba-sambou.jpeg' },
+  { role: '2e adjoint au maire', name: 'Ousseynou MBAYE', photo: '/images/conseil/ousseynou-mbaye.jpeg' },
+  { role: '3e adjointe au maire', name: 'Gnara DIABANG', photo: '/images/conseil/gnara-diabang.jpeg' },
+  { role: '4e adjoint au maire', name: 'Aliou Frédéric SAMBOU', photo: '/images/conseil/aliou-frederic-sambou.jpeg' },
+].map((deputy) => ({ ...deputy, detail: 'Membre du Bureau municipal', href: memberHref(deputy.name) }));
+
 const updatedAt = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' }).format(new Date());
 ---
 <Base title="Conseil communal" description="Les conseillers municipaux, les commissions et les sessions du Conseil municipal de Kafountine.">
@@ -90,6 +124,40 @@ const updatedAt = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' }).format
             <a href="#cc-commissions">Commissions</a>
             <a href="#cc-sessions">Sessions</a>
           </nav>
+        </div>
+      </section>
+
+      <section class="cc-panel cc-org" id="cc-bureau" aria-labelledby="cc-org-title">
+        <header class="cc-org-head">
+          <h2 id="cc-org-title">Bureau du Conseil municipal</h2>
+          <p>Organigramme officiel</p>
+        </header>
+        <div class="cc-org-tree">
+          {(() => {
+            const MayorTag = mayor.href ? 'a' : 'div';
+            return (
+              <MayorTag class="cc-org-card cc-org-mayor" href={mayor.href}>
+                {mayor.photo
+                  ? <img class="cc-org-avatar" src={mayor.photo} alt={`Portrait de ${mayor.name}`} width="120" height="120" decoding="async" />
+                  : <span class="cc-org-avatar" aria-hidden="true">{initials(mayor.name)}</span>}
+                <p class="cc-org-role">{mayor.role}</p>
+                <h3 class="cc-org-name">{mayor.name}</h3>
+                <p class="cc-org-detail">{mayor.detail}</p>
+              </MayorTag>
+            );
+          })()}
+          <ul class="cc-org-deputies">
+            {deputies.map((deputy) => (
+              <li class="cc-org-card cc-org-deputy">
+                {deputy.photo
+                  ? <img class="cc-org-avatar" src={deputy.photo} alt={`Portrait de ${deputy.name}`} width="96" height="96" loading="lazy" decoding="async" />
+                  : <span class="cc-org-avatar" aria-hidden="true">{initials(deputy.name)}</span>}
+                <p class="cc-org-role">{deputy.role}</p>
+                <h3 class="cc-org-name">{deputy.href ? <a href={deputy.href}>{deputy.name}</a> : deputy.name}</h3>
+                <p class="cc-org-detail">{deputy.detail}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
