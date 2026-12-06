@@ -41,7 +41,10 @@ jobs:
         id: cms
         run: |
           NEW=$(node scripts/cms-hash.mjs)
-          OLD=$(curl -fsS "https://communekafountine.com/.cms-hash?$(date +%s)" || echo none)
+          # Suit les redirections (307 de Hostinger), réessaie, et n'accepte qu'une empreinte valide.
+          OLD=$(curl -fsSL --retry 4 --retry-delay 10 --retry-all-errors --max-time 30 "https://communekafountine.com/.cms-hash?$(date +%s)" 2>/dev/null | tr -d '[:space:]' | head -c 64 || true)
+          [[ "$OLD" =~ ^[0-9a-f]{64}$ ]] || OLD=none
+          [[ "$NEW" =~ ^[0-9a-f]{64}$ ]] || { echo "Empreinte du CMS invalide : $NEW"; exit 1; }
           echo "new=$NEW" >> "$GITHUB_OUTPUT"
           echo "old=$OLD" >> "$GITHUB_OUTPUT"
           echo "CMS: $NEW (en ligne: $OLD)"
