@@ -138,7 +138,7 @@ const updatedAt = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' }).format
             return (
               <MayorTag class="cc-org-card cc-org-mayor" href={mayor.href}>
                 {mayor.photo
-                  ? <img class="cc-org-avatar" src={mayor.photo} alt={`Portrait de ${mayor.name}`} width="120" height="120" decoding="async" />
+                  ? <span class="cc-org-avatar cc-org-zoom"><img src={mayor.photo} alt={`Portrait de ${mayor.name}`} width="120" height="120" decoding="async" /></span>
                   : <span class="cc-org-avatar" aria-hidden="true">{initials(mayor.name)}</span>}
                 <p class="cc-org-role">{mayor.role}</p>
                 <h3 class="cc-org-name">{mayor.name}</h3>
