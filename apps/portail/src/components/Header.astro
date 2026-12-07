@@ -11,6 +11,7 @@ const links = [
   { href: '/services/', label: 'Services et démarches' },
   { href: '/projets/', label: 'Projets' },
   { href: '/transparence/', label: 'Transparence' },
+  { href: '/contact/', label: 'Contact' },
 ];
 
 const isCurrent = (href: string) => href === '/' ? currentPath === href : currentPath.startsWith(href);
@@ -58,4 +59,14 @@ const isCurrent = (href: string) => href === '/' ? currentPath === href : curren
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') closeMenu();
   });
-</script>
+</script><style is:global>
+  /* Menu principal : libellés sur une seule ligne, espacement resserré sur les écrans moyens. */
+  @media (min-width: 1000px) {
+    .header-inner nav a { white-space: nowrap; }
+  }
+  @media (min-width: 721px) and (max-width: 1240px) {
+    .header-inner { gap: 18px; }
+    .header-inner nav { gap: 14px; font-size: .82rem; }
+    .header-inner nav .nav-action { padding: 9px 13px; }
+  }
+</style>
