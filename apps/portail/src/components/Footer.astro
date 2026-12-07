@@ -23,21 +23,22 @@ const hasEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(settings.email);
     </div>
     <div>
       <h3>Nous contacter</h3>
+      <!-- Icônes : Lucide (map-pin, phone, mail — licence ISC) et Simple Icons (facebook — CC0), via shadcn.io/icons. -->
       <ul class="footer-contact">
         <li>
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
           <span>{settings.address}</span>
         </li>
         <li>
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2Z"/></svg>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg>
           {hasPhone ? <a href={`tel:${phoneDigits}`}>{phoneLabel}</a> : <span>{phoneLabel}</span>}
         </li>
         <li>
-          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 7 8.5-7"/></svg>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>
           {hasEmail ? <a href={`mailto:${settings.email}`}>{settings.email}</a> : <span>{settings.email}</span>}
         </li>
         <li>
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v7h4v-7h3l1-4h-4V8.5a.5.5 0 0 1 .5-.5Z"/></svg>
+          <svg class="icon-brand" aria-hidden="true" viewBox="0 0 24 24"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg>
           <a href={settings.facebook} target="_blank" rel="noopener">Facebook</a>
         </li>
       </ul>
@@ -52,6 +53,7 @@ const hasEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(settings.email);
 <style>
   .footer-contact { list-style: none; margin: 0; padding: 0; max-width: 330px; }
   .footer-contact li { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 12px; color: #b4c8d3; line-height: 1.5; }
-  .footer-contact svg { flex: none; width: 18px; height: 18px; margin-top: 2px; fill: none; stroke: #f0855f; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .footer-contact svg { flex: none; width: 18px; height: 18px; margin-top: 3px; color: #f0855f; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .footer-contact svg.icon-brand { fill: currentColor; stroke: none; }
   .footer-contact a { margin: 0; overflow-wrap: anywhere; }
 </style>
