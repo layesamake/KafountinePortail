@@ -222,6 +222,7 @@ export interface PortalSettings {
   address: string;
   telephone: string;
   email: string;
+  facebook: string;
   hours: Array<{ day: string; value: string }>;
   quickActions: PortalQuickAction[];
 }
@@ -236,6 +237,7 @@ const fallbackSettings: PortalSettings = {
   address: 'Mairie de Kafountine, Sénégal',
   telephone: 'Coordonnées à confirmer',
   email: 'Adresse e-mail à confirmer',
+  facebook: 'https://www.facebook.com/profile.php?id=61597129237995',
   hours: [
     { day: 'Lundi — vendredi', value: '08:00 — 17:00' },
     { day: 'Samedi — dimanche', value: 'Fermé' },
@@ -294,6 +296,7 @@ interface PortalSettingsResponse {
   address?: string;
   telephone?: string;
   email?: string;
+  facebook?: string;
   hours?: Array<{ day?: string; value?: string }>;
 }
 
@@ -317,6 +320,7 @@ export async function getPortalSettings(): Promise<PortalSettings> {
     address: remote.address?.trim() || fallbackSettings.address,
     telephone: remote.telephone?.trim() || fallbackSettings.telephone,
     email: remote.email?.trim() || fallbackSettings.email,
+    facebook: remote.facebook?.trim() || fallbackSettings.facebook,
     hours: hours.length > 0 ? hours : fallbackSettings.hours,
   };
 }
