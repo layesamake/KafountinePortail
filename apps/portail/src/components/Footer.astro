@@ -1,6 +1,13 @@
 ---
 import { getPortalSettings } from '../lib/content';
 const settings = await getPortalSettings();
+
+// Même mise en forme que la page Contact : numéro cliquable et lisible.
+const phoneDigits = settings.telephone.replace(/[^\d+]/g, '');
+const hasPhone = /^\+?\d{6,}$/.test(phoneDigits);
+const phoneMatch = phoneDigits.match(/^\+221(\d{2})(\d{3})(\d{2})(\d{2})$/);
+const phoneLabel = phoneMatch ? `+221 ${phoneMatch.slice(1).join(' ')}` : settings.telephone;
+const hasEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(settings.email);
 ---
 <footer class="site-footer">
   <div class="container footer-grid">
@@ -16,10 +23,24 @@ const settings = await getPortalSettings();
     </div>
     <div>
       <h3>Nous contacter</h3>
-      <p>{settings.address}</p>
-      <p>{settings.telephone}</p>
-      <p>{settings.email}</p>
-      <a href={settings.facebook} target="_blank" rel="noopener">Facebook</a>
+      <ul class="footer-contact">
+        <li>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+          <span>{settings.address}</span>
+        </li>
+        <li>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2Z"/></svg>
+          {hasPhone ? <a href={`tel:${phoneDigits}`}>{phoneLabel}</a> : <span>{phoneLabel}</span>}
+        </li>
+        <li>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 7 8.5-7"/></svg>
+          {hasEmail ? <a href={`mailto:${settings.email}`}>{settings.email}</a> : <span>{settings.email}</span>}
+        </li>
+        <li>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v7h4v-7h3l1-4h-4V8.5a.5.5 0 0 1 .5-.5Z"/></svg>
+          <a href={settings.facebook} target="_blank" rel="noopener">Facebook</a>
+        </li>
+      </ul>
     </div>
   </div>
   <div class="container footer-bottom">
@@ -27,3 +48,10 @@ const settings = await getPortalSettings();
     <span>Informations publiées sous la responsabilité de la commune.</span>
   </div>
 </footer>
+
+<style>
+  .footer-contact { list-style: none; margin: 0; padding: 0; max-width: 330px; }
+  .footer-contact li { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 12px; color: #b4c8d3; line-height: 1.5; }
+  .footer-contact svg { flex: none; width: 18px; height: 18px; margin-top: 2px; fill: none; stroke: #f0855f; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .footer-contact a { margin: 0; overflow-wrap: anywhere; }
+</style>
