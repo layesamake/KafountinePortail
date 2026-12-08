@@ -304,3 +304,17 @@ dd { margin: 0; color: var(--navy); font-weight: 800; text-align: right; }
 @media (max-width: 480px) {
   .council-photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Marchés publics */
+.market-badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.market-badge { display: inline-block; border-radius: 999px; padding: 3px 11px; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; background: #e4eef6; color: var(--navy); }
+.page-hero .market-badges { margin-top: 14px; }
+.market-deadline { margin: 12px 0 4px; padding: 10px 14px; border-radius: 10px; background: #e6f4ea; color: #14532d; font-weight: 700; font-size: .9rem; }
+.market-deadline--closed { background: var(--sand); color: var(--muted); }
+.market-detail h2 { margin: 0 0 8px; font-size: 1.15rem; }
+.market-meta { margin: 16px 0; }
+.market-meta div { grid-template-columns: 13rem 1fr; }
+.market-result { margin: 16px 0; }
+.market-downloads { margin: 24px 0; }
+.market-downloads h2 { font-size: 1.15rem; margin: 0 0 12px; }
+.market-downloads ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; justify-items: start; }

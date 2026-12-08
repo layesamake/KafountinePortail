@@ -139,6 +139,33 @@ export interface PortalMarket {
   excerpt: { rendered: string; protected: boolean };
   link: string;
   ck_zone?: number[];
+  marche?: PortalMarketFields;
+}
+
+export interface PortalMarketFile {
+  id: number;
+  url: string;
+  title: string;
+  filename: string;
+  filesize: number;
+}
+
+export interface PortalMarketFields {
+  reference: string;
+  objet: string;
+  service: { id: number; title: string; slug: string } | null;
+  natures: { value: string; label: string; piece: PortalMarketFile | null }[];
+  autre_precision: string;
+  date_limite: string;
+  montant: string;
+  lieu_depot: string;
+  dossier: PortalMarketFile | null;
+  resultat: string;
+  date_publication: string;
+  reference_source: string;
+  precision_zone: string;
+  villages: { id: number; name: string; slug: string }[];
+  thematiques: { id: number; name: string; slug: string }[];
 }
 
 export interface PortalEvent {
@@ -549,7 +576,7 @@ export async function getPortalSearchEntries(): Promise<PortalSearchEntry[]> {
     })),
     ...markets.map((market) => ({
       title: searchText(market.title),
-      excerpt: searchText(market.excerpt) || searchText(market.content),
+      excerpt: searchText(market.excerpt) || searchText(market.content) || [market.marche?.reference, searchText({ rendered: market.marche?.objet ?? '' })].filter(Boolean).join(' · ').slice(0, 220),
       type: 'Marché public',
       href: `/transparence/marches/${market.slug}/`,
     })),
