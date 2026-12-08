@@ -141,6 +141,29 @@ export interface PortalEvent {
   ck_zone?: number[];
 }
 
+export type AlertPriority = 'information' | 'important' | 'urgent';
+
+export interface PortalAlertTerm {
+  id: number;
+  name: string;
+  slug: string;
+}
+
+/** Champs du formulaire « Alerte municipale » (snippet CMS n°11, clé REST `alerte`). */
+export interface PortalAlertFields {
+  priorite?: AlertPriority | string;
+  statut?: 'en_cours' | 'levee' | string;
+  consignes?: string;
+  /** Heure locale de Kafountine (UTC), format `Y-m-d H:i:s`. */
+  date_debut?: string;
+  date_fin?: string;
+  source?: string;
+  service_emetteur?: string;
+  precision_zone?: string;
+  villages?: PortalAlertTerm[];
+  thematiques?: PortalAlertTerm[];
+}
+
 export interface PortalAlert {
   id: number;
   slug: string;
@@ -149,6 +172,8 @@ export interface PortalAlert {
   content: { rendered: string; protected: boolean };
   excerpt: { rendered: string; protected: boolean };
   ck_zone?: number[];
+  ck_theme?: number[];
+  alerte?: PortalAlertFields;
 }
 
 export interface PortalActualite {
@@ -365,9 +390,31 @@ export async function getPortalEvents(): Promise<PortalEvent[]> {
   return Array.isArray(events) ? events : [];
 }
 
-export async function getPortalAlerts(): Promise<PortalAlert[]> {
+/** Convertit une date ACF `Y-m-d H:i:s` (heure de Kafountine = UTC) en Date. */
+export function parseAlertDate(value?: string): Date | null {
+  if (!value) return null;
+  const date = new Date(`${value.trim().replace(' ', 'T')}Z`);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+const ALERT_PRIORITY_RANK: Record<string, number> = { urgent: 0, important: 1, information: 2 };
+
+/** Une alerte est active tant qu’elle n’est pas « Levée » et que sa date de fin n’est pas passée. */
+export function isAlertActive(alert: PortalAlert, now = new Date()): boolean {
+  if (alert.alerte?.statut === 'levee') return false;
+  const end = parseAlertDate(alert.alerte?.date_fin);
+  return !end || end.getTime() > now.getTime();
+}
+
+export async function getPortalAlerts(options: { includeInactive?: boolean } = {}): Promise<PortalAlert[]> {
   const alerts = await fetchCmsJson<PortalAlert[]>('/wp-json/wp/v2/ck_alerte?per_page=100&orderby=date&order=desc');
-  return Array.isArray(alerts) ? alerts : [];
+  if (!Array.isArray(alerts)) return [];
+  const list = options.includeInactive ? alerts : alerts.filter((alert) => isAlertActive(alert));
+  // Les alertes urgentes d’abord, puis les plus récentes.
+  return list
+    .map((alert, index) => ({ alert, index }))
+    .sort((a, b) => (ALERT_PRIORITY_RANK[a.alert.alerte?.priorite ?? ''] ?? 2) - (ALERT_PRIORITY_RANK[b.alert.alerte?.priorite ?? ''] ?? 2) || a.index - b.index)
+    .map(({ alert }) => alert);
 }
 
 export async function getPortalActualites(options: { showExpiredFallback?: boolean } = {}): Promise<PortalActualite[]> {
@@ -510,7 +557,7 @@ export async function getPortalSearchEntries(): Promise<PortalSearchEntry[]> {
     })),
     ...alerts.map((alert) => ({
       title: searchText(alert.title),
-      excerpt: searchText(alert.excerpt) || searchText(alert.content),
+      excerpt: searchText(alert.excerpt) || searchText(alert.content) || (alert.alerte?.consignes ?? '').slice(0, 220),
       type: 'Alerte communale',
       href: '/participer/',
     })),

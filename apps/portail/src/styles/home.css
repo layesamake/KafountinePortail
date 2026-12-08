@@ -7,6 +7,7 @@
 .home-alert { background: var(--gold); color: var(--navy-dark); font-size: .9rem; }
 .home-alert-inner { display: flex; align-items: center; gap: 14px; min-height: 46px; padding-block: 8px; }
 .home-alert-badge { flex: none; background: var(--navy-dark); color: #fff; border-radius: 999px; padding: 3px 11px; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.home-alert-badge--urgent { background: #b42318; }
 .home-alert p { margin: 0; flex: 1; font-weight: 600; }
 .home-alert a { flex: none; font-weight: 800; text-decoration: underline; }
 .home-alert a:hover { color: var(--navy); }

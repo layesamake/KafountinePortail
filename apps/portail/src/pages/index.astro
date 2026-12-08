@@ -80,7 +80,7 @@ const keyFigures = [
   {latestAlert && (
     <div class="home-alert" role="status">
       <div class="container home-alert-inner">
-        <span class="home-alert-badge">Information</span>
+        <span class={`home-alert-badge${latestAlert.alerte?.priorite === 'urgent' ? ' home-alert-badge--urgent' : ''}`}>{({ urgent: 'Urgent', important: 'Important' } as Record<string, string>)[latestAlert.alerte?.priorite ?? ''] ?? 'Information'}</span>
         <p set:html={latestAlert.title.rendered}></p>
         <a href="/participer/">En savoir plus <span aria-hidden="true">→</span></a>
       </div>
