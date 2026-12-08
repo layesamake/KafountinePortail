@@ -86,7 +86,11 @@ export interface PortalProject {
     budget_total?: number | string | null;
     maitre_ouvrage?: string;
     etapes_avancement?: string;
+    objectifs?: string;
     document_reference?: { url?: string; title?: string; filename?: string } | string | false | null;
+    reference_document?: string;
+    villages?: { id: number; name: string; slug: string }[];
+    thematiques?: { id: number; name: string; slug: string }[];
   } | unknown[];
 }
 
@@ -99,6 +103,9 @@ export interface PortalProjectDetails {
   budget?: string;
   maitreOuvrage?: string;
   etapes?: string;
+  objectifs?: string;
+  reference?: string;
+  thematiques: string[];
   document?: { url: string; label: string };
 }
 
@@ -116,6 +123,9 @@ export function projectDetails(project: PortalProject): PortalProjectDetails {
     budget: budget !== undefined && Number.isFinite(budget) ? `${new Intl.NumberFormat('fr-FR').format(budget)} FCFA` : undefined,
     maitreOuvrage: acf.maitre_ouvrage || undefined,
     etapes: acf.etapes_avancement || undefined,
+    objectifs: acf.objectifs || undefined,
+    reference: acf.reference_document || undefined,
+    thematiques: Array.isArray(acf.thematiques) ? acf.thematiques.map((theme) => theme.name) : [],
     document: url ? { url, label: (typeof doc === 'object' && doc && (doc.title || doc.filename)) || 'Document de référence' } : undefined,
   };
 }
