@@ -1,12 +1,16 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { getPortalDemarcheFamilies, getPortalDemarches, getPortalServices } from '../../lib/content';
+import { getPortalDemarcheFamilies, getPortalDemarches, getPortalServices, serviceUtilite } from '../../lib/content';
+import { demarcheCout, demarcheDepotCourt } from '../../lib/demarches';
 
 const [services, demarches, families] = await Promise.all([
   getPortalServices(),
   getPortalDemarches(),
   getPortalDemarcheFamilies(),
 ]);
+const serviceIdsWithDemarches = new Set(demarches.map((demarche) => demarche.demarche?.service?.id));
+const demarcheServices = services.filter(({ id }) => serviceIdsWithDemarches.has(id));
+const demarcheServicesById = new Map(demarcheServices.map((service) => [service.id, service]));
 ---
 <Base title="Services municipaux" description="Les services et démarches de la mairie de Kafountine.">
   <section class="page-hero">
@@ -30,7 +34,7 @@ const [services, demarches, families] = await Promise.all([
                 <span class="service-number">{String(index + 1).padStart(2, '0')}</span>
                 <span class="service-content">
                   <strong set:html={service.title.rendered}></strong>
-                  <span set:html={service.excerpt.rendered || service.content.rendered}></span>
+                  <span>{serviceUtilite(service)}</span>
                 </span>
                 <span class="service-arrow" aria-hidden="true">↗</span>
               </a>
@@ -52,25 +56,55 @@ const [services, demarches, families] = await Promise.all([
         <div><p class="eyebrow">GUIDE CITOYEN</p><h2>Démarches administratives</h2></div>
         <span class="text-link">{demarches.length} démarches publiées</span>
       </div>
-      <div class="filter-bar" aria-label="Filtres des démarches">
-        <label for="demarche-family-filter">Filtrer par famille de démarche</label>
-        <select id="demarche-family-filter">
-          <option value="">Toutes les familles</option>
-          {families.map((family) => <option value={family.id}>{family.name}</option>)}
-        </select>
-      </div>
+      {(demarcheServices.length > 0 || families.length > 0) && (
+        <div class="filter-bar" aria-label="Filtres des démarches">
+          {demarcheServices.length > 0 && (
+            <>
+              <label for="demarche-service-filter">Filtrer par service</label>
+              <select id="demarche-service-filter">
+                <option value="">Tous les services</option>
+                {demarcheServices.map((service) => <option value={service.id} set:html={service.title.rendered}></option>)}
+              </select>
+            </>
+          )}
+          {families.length > 0 && (
+            <>
+              <label for="demarche-family-filter">Filtrer par famille de démarche</label>
+              <select id="demarche-family-filter">
+                <option value="">Toutes les familles</option>
+                {families.map((family) => <option value={family.id}>{family.name}</option>)}
+              </select>
+            </>
+          )}
+        </div>
+      )}
       {demarches.length > 0 ? (
         <div class="service-grid" id="demarche-list">
-          {demarches.map((demarche, index) => (
-            <a class="service-card demarche-card" data-families={(demarche.ck_famille_demarche ?? []).join(',')} href={`/demarches/${demarche.slug}/`}>
-              <span class="service-number">{String(index + 1).padStart(2, '0')}</span>
-              <span class="service-content">
-                <strong set:html={demarche.title.rendered}></strong>
-                <span set:html={demarche.excerpt.rendered || demarche.content.rendered}></span>
-              </span>
-              <span class="service-arrow" aria-hidden="true">↗</span>
-            </a>
-          ))}
+          {demarches.map((demarche, index) => {
+            const service = demarcheServicesById.get(demarche.demarche?.service?.id ?? 0);
+            const cout = demarcheCout(demarche);
+            const depot = demarcheDepotCourt(demarche);
+            return (
+              <a class="service-card demarche-card" data-families={(demarche.ck_famille_demarche ?? []).join(',')} data-service={service?.id ?? ''} href={`/demarches/${demarche.slug}/`}>
+                <span class="service-number">{String(index + 1).padStart(2, '0')}</span>
+                <span class="service-content">
+                  <strong set:html={demarche.title.rendered}></strong>
+                  {service ? (
+                    <span set:html={service.title.rendered}></span>
+                  ) : (
+                    <span set:html={demarche.excerpt.rendered || demarche.content.rendered}></span>
+                  )}
+                  {(cout || depot) && (
+                    <span class="demarche-card-meta">
+                      {cout && <span class="market-badge">{cout}</span>}
+                      {depot && <span class="market-badge">{depot}</span>}
+                    </span>
+                  )}
+                </span>
+                <span class="service-arrow" aria-hidden="true">↗</span>
+              </a>
+            );
+          })}
         </div>
       ) : (
         <div class="empty-state">
@@ -82,14 +116,27 @@ const [services, demarches, families] = await Promise.all([
     </div>
   </section>
 </Base>
+<style>
+  .demarche-card-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .demarche-card-meta .market-badge { font-size: .66rem; }
+</style>
 <script>
   const familyFilter = document.querySelector('#demarche-family-filter') as HTMLSelectElement | null;
+  const serviceFilter = document.querySelector('#demarche-service-filter') as HTMLSelectElement | null;
   const cards = [...document.querySelectorAll<HTMLElement>('.demarche-card')];
-  familyFilter?.addEventListener('change', () => {
-    const selected = familyFilter.value;
+  const applyFilters = () => {
+    const family = familyFilter?.value ?? '';
+    const service = serviceFilter?.value ?? '';
     cards.forEach((card) => {
       const families = card.dataset.families?.split(',').filter(Boolean) ?? [];
-      card.hidden = Boolean(selected) && !families.includes(selected);
+      card.hidden = (Boolean(family) && !families.includes(family)) || (Boolean(service) && card.dataset.service !== service);
     });
-  });
+  };
+  familyFilter?.addEventListener('change', applyFilters);
+  serviceFilter?.addEventListener('change', applyFilters);
+  const fromUrl = new URLSearchParams(location.search).get('service');
+  if (fromUrl && serviceFilter && [...serviceFilter.options].some((o) => o.value === fromUrl)) {
+    serviceFilter.value = fromUrl;
+    applyFilters();
+  }
 </script>
