@@ -44,8 +44,16 @@ test('la page mairie présente les informations institutionnelles', async ({ pag
   await expect(page.getByRole('heading', { name: /Coordonnées et horaires/i })).toBeVisible();
 });
 
-test('la page mairie relie les agents à leurs fiches individuelles', async ({ page }) => {
+test('la page mairie donne accès à l’organisation administrative', async ({ page }) => {
   await page.goto('/mairie/');
+  await page.getByRole('link', { name: /Organisation administrative/ }).click();
+  await expect(page.getByRole('heading', { name: 'Organisation administrative', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Cabinet du maire', exact: true })).toHaveAttribute('href', '/services/cabinet-du-maire/');
+});
+
+test('la page équipe municipale relie les agents à leurs fiches individuelles', async ({ page }) => {
+  await page.goto('/mairie/');
+  await page.getByRole('link', { name: /Équipe municipale/ }).click();
 
   await expect(page.locator('a.member-card').filter({ hasText: 'Mamadou Lamine DIEME' })).toHaveAttribute('href', '/mairie/agents/mamadou-lamine-dieme/');
 });
@@ -55,6 +63,7 @@ test('la fiche individuelle d’un agent municipal est accessible', async ({ pag
 
   await expect(page.getByRole('heading', { name: 'Mamadou Lamine DIEME', exact: true })).toBeVisible();
   await expect(page.getByText(/AGENT MUNICIPAL/i)).toBeVisible();
+  await expect(page.getByRole('link', { name: /Retour à l’équipe municipale/ })).toHaveAttribute('href', '/mairie/equipe-municipale/');
 });
 
 test('la page du conseil affiche les élus et commissions du CMS', async ({ page }) => {
