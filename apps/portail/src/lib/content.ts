@@ -14,6 +14,25 @@ export interface PortalService {
   link: string;
   parent: number;
   menu_order: number;
+  /** Champs du formulaire Service municipal v2 (snippet « Service municipal v2 »). */
+  service?: {
+    utilite: string;
+    documents: string[];
+  };
+}
+
+/** Présentation d'un service : champ 03 du formulaire v2, sinon l'ancien extrait ou contenu. */
+export function serviceUtilite(service: PortalService): string {
+  const utilite = service.service?.utilite?.trim();
+  if (utilite) return utilite;
+  const legacy = stripHtml(service.excerpt?.rendered || '') || stripHtml(service.content?.rendered || '');
+  return legacy
+    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)))
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&rsquo;/g, '’')
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, '&');
 }
 
 export interface PortalPerson {
@@ -244,6 +263,30 @@ export interface PortalDemarche {
   content: { rendered: string; protected: boolean };
   excerpt: { rendered: string; protected: boolean };
   ck_famille_demarche?: number[];
+  demarche?: PortalDemarcheFields;
+}
+
+export interface PortalDemarcheOption {
+  value: string;
+  label: string;
+}
+
+/** Champs du formulaire « Démarche administrative v2 » (objet REST `demarche`). */
+export interface PortalDemarcheFields {
+  prestation: { id: number; name: string; slug: string } | null;
+  service: { id: number; title: string; slug: string } | null;
+  beneficiaires_conditions: string;
+  pieces_statut: PortalDemarcheOption | null;
+  pieces: string[];
+  mode_depot: PortalDemarcheOption | null;
+  modalites_depot: string;
+  cout_type: PortalDemarcheOption | null;
+  cout_montant: number | null;
+  cout_bareme: string;
+  delai_type: PortalDemarcheOption | null;
+  delai_valeur: string;
+  delai_precision: string;
+  remise: PortalDemarcheOption[];
 }
 
 export interface PortalDocument {
