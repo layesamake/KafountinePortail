@@ -87,17 +87,20 @@ if (mediaIds.length > 0) {
   }
 }
 
+function getAgentPortrait(agent?: (typeof agents)[number] & { featured_media?: number }) {
+  return agent?.featured_media ? portraits.get(agent.featured_media) : undefined;
+}
+
 const roster = node ? [] : groups.map(({ title, positions }) => {
   const nodes: PersonNode[] = [];
   for (const { slug, name, role, level = 0 } of positions) {
     const agent = slug ? agentsBySlug.get(slug) : undefined;
-    const mediaId = (agent as (typeof agent & { featured_media?: number }))?.featured_media;
     const person: PersonNode = {
       role,
       label: agent?.title.rendered,
       name: name ?? (slug ? 'Fiche indisponible' : 'Responsable non renseigné'),
       href: agent ? '/mairie/agents/' + agent.slug + '/' : undefined,
-      portrait: mediaId ? portraits.get(mediaId) : undefined,
+      portrait: getAgentPortrait(agent),
       children: [],
     };
     if (level > 0) nodes[level - 1].children.push(person);
@@ -165,9 +168,17 @@ const Card = node?.href ? 'a' : 'div';
         <section class="other-agents" aria-labelledby="other-agents-title">
           <h3 id="other-agents-title">Autres fiches d’agents</h3>
           <ul class="member-grid" role="list">
-            {otherAgents.map((agent) => (
-              <li><a class="member-card" href={`/mairie/agents/${agent.slug}/`} set:html={agent.title.rendered}></a></li>
-            ))}
+            {otherAgents.map((agent) => {
+              const portrait = getAgentPortrait(agent);
+              return (
+                <li>
+                  <a class="member-card" href={'/mairie/agents/' + agent.slug + '/'}>
+                    {portrait && <img class="portrait" src={portrait} alt="" loading="lazy" decoding="async" width="44" height="44" />}
+                    <span set:html={agent.title.rendered}></span>
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}
@@ -271,7 +282,7 @@ const Card = node?.href ? 'a' : 'div';
 
   .other-agents { margin-top: 1.75rem; }
   .other-agents h3 { margin-bottom: .7rem; }
-  .other-agents .member-card { display: block; height: 100%; }
+  .other-agents .member-card { display: flex; align-items: center; gap: .65rem; height: 100%; }
 
   @media (max-width: 64.99rem) {
     .org-primary, .org-divisions { margin-inline-start: .45rem; padding-inline-start: .85rem; }
