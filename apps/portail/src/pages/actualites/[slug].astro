@@ -45,8 +45,8 @@ const shareUrl = `https://communekafountine.com/actualites/${encodeURIComponent(
 const url = encodeURIComponent(shareUrl);
 const encodedTitle = encodeURIComponent(title);
 const shares = [
-  { label: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${url}` },
   { label: 'WhatsApp', href: `https://wa.me/?text=${encodedTitle}%20${url}` },
+  { label: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${url}` },
   { label: 'X', href: `https://twitter.com/intent/tweet?url=${url}&text=${encodedTitle}` },
   { label: 'LinkedIn', href: `https://www.linkedin.com/sharing/share-offsite/?url=${url}` },
 ];
@@ -64,14 +64,14 @@ const shares = [
           {actualite.acf?.auteur_service && <span>{actualite.acf.auteur_service}</span>}
           {actualite.acf?.lieu && <span>{actualite.acf.lieu}</span>}
         </div>
+        <div class="article-sharing" aria-label="Partager cet article">
+          <span>Partager :</span>
+          {shares.map((share) => <a href={share.href} target="_blank" rel="noopener noreferrer">{share.label}</a>)}
+          <button type="button" data-copy-article data-url={shareUrl}>Copier le lien</button>
+          <span class="article-copy-status" role="status" aria-live="polite"></span>
+        </div>
       </header>
       {image.url && <figure class="article-cover"><img src={image.url} alt={image.alt || title} fetchpriority="high" /></figure>}
-      <div class="article-sharing" aria-label="Partager cet article">
-        <span>Partager</span>
-        {shares.map((share) => <a href={share.href} target="_blank" rel="noopener noreferrer">{share.label}</a>)}
-        <button type="button" data-copy-article data-url={shareUrl}>Copier le lien</button>
-        <span class="article-copy-status" role="status" aria-live="polite"></span>
-      </div>
       <article class="article-body cms-content" set:html={actualite.content?.rendered || ''}></article>
       {gallery.length > 0 && <section class="article-gallery" aria-label="Galerie de l’actualité">
         <h2>Galerie</h2>
@@ -81,13 +81,14 @@ const shares = [
       {actualite.acf?.video_url && <p><a class="button button-secondary" href={actualite.acf.video_url}>Voir la vidéo ↗</a></p>}
     </div>
     <aside class="article-sidebar" aria-label="Autres actualités">
-      <h2>Dernières actualités</h2>
+      <h2>Dernières infos</h2>
       {recentes.length > 0 ? <div class="article-related-list">
         {recentes.map((item) => {
-          const thumbnail = imageInfo(item);
+          const published = new Date(item.date);
+          const time = Number.isNaN(published.getTime()) ? '' : published.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
           return <a class="article-related" href={`/actualites/${item.slug}/`}>
-            {thumbnail.url && <img src={thumbnail.url} alt="" loading="lazy" />}
-            <div><time datetime={item.date}>{dateLabel(item)}</time><h3 set:html={item.title.rendered}></h3></div>
+            <time datetime={item.date}>{time}</time>
+            <div><span class="related-category">Commune</span><h3 set:html={item.title.rendered}></h3></div>
           </a>;
         })}
       </div> : <p>Aucune autre actualité pour le moment.</p>}
@@ -256,4 +257,71 @@ const shares = [
 .article-sharing a[href*="wa.me"] { background: #25d366; border-color: #25d366; color: #092617; }
 .article-sharing a[href*="twitter.com"] { background: #000; border-color: #000; color: #fff; }
 .article-sharing a[href*="linkedin.com"] { background: #0a66c2; border-color: #0a66c2; color: #fff; }
-.article-sharing a[href]:hover { filter: brightness(.92); text-decoration: underline; }</style>
+.article-sharing a[href]:hover { filter: brightness(.92); text-decoration: underline; }
+/* En-tête éditorial et fil des dernières informations */
+.article-header { margin: 24px 0 28px; }
+.article-category { color: #c51230; letter-spacing: .045em; margin-bottom: 8px; }
+.article-header h1 {
+  font-size: var(--title-size-2);
+  line-height: 1.18;
+  font-weight: 700;
+  margin-bottom: 20px;
+  color: #17252d;
+}
+.article-lead {
+  background: #e0f1f8;
+  border-left: 5px solid #e11936;
+  border-radius: 0 10px 10px 0;
+  color: #12364a;
+  padding: clamp(16px, 2vw, 28px);
+  font-size: var(--title-size-6);
+  font-weight: 700;
+  line-height: 1.5;
+  margin-bottom: 22px;
+}
+.article-byline { margin-bottom: 14px; }
+.article-sharing { border: 0; padding: 0; margin: 0; gap: 10px; }
+.article-sharing a, .article-sharing button {
+  border-radius: 999px;
+  min-height: 40px;
+  padding: 8px 16px;
+  font-weight: 700;
+}
+.article-sharing > span:first-child { font-weight: 500; color: var(--muted); }
+.article-sidebar {
+  background: #fff;
+  padding: 18px 16px;
+  border: 0;
+  border-radius: 0;
+}
+.article-sidebar h2 {
+  color: #17252d;
+  text-transform: uppercase;
+  font-size: var(--title-size-6);
+  line-height: 1.25;
+  border-bottom: 3px solid #e11936;
+  padding-bottom: 10px;
+  margin: 0;
+}
+.article-related {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 10px;
+  padding: 16px 0;
+}
+.article-related time { color: #c51230; font-size: var(--body-size-s); font-weight: 700; }
+.related-category {
+  color: #086688;
+  font-size: var(--title-subtitle);
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.article-related h3 {
+  color: #17252d;
+  font-family: var(--font-family-body);
+  font-size: var(--body-size-l);
+  font-weight: 600;
+  line-height: 1.4;
+  margin-top: 4px;
+}
+</style>
