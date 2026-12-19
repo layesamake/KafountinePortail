@@ -5,14 +5,19 @@ import { demarcheCout, demarcheDepotCourt } from '../../lib/demarches';
 const [demarches, families] = await Promise.all([getPortalDemarches(), getPortalDemarcheFamilies()]);
 ---
 <Base title="Démarches administratives">
-  <section class="page-hero">
-    <div class="container narrow">
-      <p class="eyebrow">PORTAIL CITOYEN</p>
-      <h1>Démarches administratives</h1>
-      <p>Retrouvez les démarches, les pièces à fournir et les modalités de dépôt auprès de la mairie de la Commune de Kafountine.</p>
+  <section class="demarches-hero-wrap" aria-labelledby="demarches-title">
+    <div class="container">
+      <div class="demarches-hero">
+        <div class="demarches-hero-copy">
+          <p class="demarches-kicker">Commune de Kafountine</p>
+          <h1 id="demarches-title">Démarches administratives</h1>
+          <p>Retrouvez les démarches, les pièces à fournir et les modalités de dépôt auprès de la mairie de la Commune de Kafountine.</p>
+          <a href="#les-demarches">Consulter les démarches</a>
+        </div>
+      </div>
     </div>
   </section>
-  <section class="section">
+  <section class="section" id="les-demarches">
     <div class="container">
       <div class="section-heading">
         <div><p class="eyebrow">GUIDE CITOYEN</p><h2>Les démarches</h2></div>
@@ -47,6 +52,28 @@ const [demarches, families] = await Promise.all([getPortalDemarches(), getPortal
   </section>
 </Base>
 <style>
+  .demarches-hero-wrap { padding-top: 24px; }
+  .demarches-hero {
+    display: flex;
+    align-items: flex-end;
+    min-height: 330px;
+    padding: 36px 40px;
+    border-radius: 18px;
+    overflow: hidden;
+    background:
+      linear-gradient(180deg, rgb(5 25 39 / 10%) 0%, rgb(5 25 39 / 45%) 45%, rgb(5 25 39 / 88%) 100%),
+      url('/images/demarches-hero.webp') center / cover;
+    color: #fff;
+  }
+  .demarches-kicker { margin: 0 0 8px; color: #b5e2df; font-size: var(--title-subtitle); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .demarches-hero h1 { margin: 0 0 14px; color: #fff; font-weight: 500; line-height: 1.1; }
+  .demarches-hero-copy > p:not(.demarches-kicker) { max-width: 600px; margin: 0 0 16px; color: #f3fbfb; font-size: var(--body-size-l); line-height: 1.5; }
+  .demarches-hero a { display: inline-block; padding: 6px 14px; border: 1px solid rgb(255 255 255 / 35%); border-radius: 999px; background: rgb(255 255 255 / 12%); color: #fff; font-size: .82rem; font-weight: 600; }
+  .demarches-hero a:hover, .demarches-hero a:focus-visible { background: rgb(255 255 255 / 24%); }
+  @media (max-width: 600px) {
+    .demarches-hero { min-height: 300px; padding: 20px 18px; border-radius: 14px; background-position: center; }
+    .demarches-hero h1 { font-size: var(--title-size-2); }
+  }
   .demarche-card[hidden] { display: none; }
   .demarche-card-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 </style>
