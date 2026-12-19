@@ -1,0 +1,64 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPortalDemarches, getPortalDemarcheFamilies } from '../../lib/content';
+import { demarcheCout, demarcheDepotCourt } from '../../lib/demarches';
+const [demarches, families] = await Promise.all([getPortalDemarches(), getPortalDemarcheFamilies()]);
+---
+<Base title="Démarches administratives">
+  <section class="page-hero">
+    <div class="container narrow">
+      <p class="eyebrow">PORTAIL CITOYEN</p>
+      <h1>Démarches administratives</h1>
+      <p>Retrouvez les démarches, les pièces à fournir et les modalités de dépôt auprès de la mairie de la Commune de Kafountine.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="section-heading">
+        <div><p class="eyebrow">GUIDE CITOYEN</p><h2>Les démarches</h2></div>
+        <span class="text-link">{demarches.length} démarches publiées</span>
+      </div>
+      {families.length > 0 && <div class="filter-bar">
+        <label for="family-filter">Filtrer par famille de démarche</label>
+        <select id="family-filter">
+          <option value="">Toutes les familles</option>
+          {families.map(family => <option value={family.id}>{family.name}</option>)}
+        </select>
+      </div>}
+      {demarches.length > 0 ? <div class="service-grid">
+        {demarches.map((demarche, index) => {
+          const cout = demarcheCout(demarche);
+          const depot = demarcheDepotCourt(demarche);
+          return <a class="service-card demarche-card" data-families={(demarche.ck_famille_demarche ?? []).join(',')} href={`/demarches/${demarche.slug}/`}>
+            <span class="service-number">{String(index + 1).padStart(2, '0')}</span>
+            <span class="service-content">
+              <strong set:html={demarche.title.rendered}></strong>
+              {(cout || depot) && <span class="demarche-card-meta">
+                {cout && <span class="market-badge">{cout}</span>}
+                {depot && <span class="market-badge">{depot}</span>}
+              </span>}
+            </span>
+            <span class="service-arrow" aria-hidden="true">→</span>
+          </a>;
+        })}
+      </div> : <div class="empty-state"><h3>Aucune démarche publiée pour le moment.</h3></div>}
+      <p id="no-results" hidden>Aucune démarche dans cette famille.</p>
+    </div>
+  </section>
+</Base>
+<style>
+  .demarche-card[hidden] { display: none; }
+  .demarche-card-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+</style>
+<script>
+  const filter = document.querySelector<HTMLSelectElement>('#family-filter');
+  filter?.addEventListener('change', () => {
+    let visible = 0;
+    document.querySelectorAll<HTMLElement>('.demarche-card').forEach(card => {
+      card.hidden = Boolean(filter.value) && !(card.dataset.families || '').split(',').includes(filter.value);
+      if (!card.hidden) visible++;
+    });
+    const empty = document.querySelector<HTMLElement>('#no-results');
+    if (empty) empty.hidden = visible > 0;
+  });
+</script>
