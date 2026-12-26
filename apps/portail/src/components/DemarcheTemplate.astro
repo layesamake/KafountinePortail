@@ -1,0 +1,102 @@
+---
+import type { PortalDemarche } from '../lib/content';
+
+interface Props {
+  demarche: PortalDemarche;
+}
+
+const { demarche } = Astro.props;
+const meta = demarche.acf;
+const service = meta?.service_responsable || 'Services de la mairie';
+const badges = [
+  meta?.cout && { label: meta.cout, tone: 'accent' },
+  meta?.delai && { label: meta.delai, tone: 'neutral' },
+  meta?.modalite_retrait && { label: meta.modalite_retrait, tone: 'neutral' },
+].filter(Boolean) as Array<{ label: string; tone: 'accent' | 'neutral' }>;
+---
+
+<section class="page-hero demarche-hero">
+  <div class="container narrow">
+    <p class="eyebrow">DÉMARCHE ADMINISTRATIVE</p>
+    <h1 set:html={demarche.title.rendered}></h1>
+    <p class="demarche-service">Service responsable : <strong>{service}</strong></p>
+    {badges.length > 0 && (
+      <div class="demarche-badges" aria-label="Informations pratiques">
+        {badges.map((badge) => <span class={`demarche-badge ${badge.tone}`}>{badge.label}</span>)}
+      </div>
+    )}
+  </div>
+</section>
+
+<section class="section demarche-section">
+  <div class="container narrow">
+    <article class="content-card demarche-detail">
+      <div class="cms-content demarche-content" set:html={demarche.content.rendered}></div>
+    </article>
+    <a class="button button-secondary" href="/services/#demarches">← Retour aux démarches</a>
+  </div>
+</section>
+
+<style>
+  .demarche-hero {
+    color: #fff;
+    background: linear-gradient(118deg, #073f59 0%, #0d5a73 58%, #274b68 100%);
+    border: 0;
+  }
+  .demarche-hero .eyebrow { color: #f6b24a; }
+  .demarche-hero h1 { max-width: 860px; margin-bottom: 1rem; }
+  .demarche-service { color: rgba(255,255,255,.86) !important; }
+  .demarche-service strong { color: #fff; }
+  .demarche-badges { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.25rem; }
+  .demarche-badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.35rem;
+    padding: .55rem .9rem;
+    border: 1px solid rgba(255,255,255,.28);
+    border-radius: 999px;
+    color: #fff;
+    background: rgba(255,255,255,.12);
+    font-size: .82rem;
+    font-weight: 800;
+    letter-spacing: .03em;
+  }
+  .demarche-badge.accent { border-color: #f06a3a; background: #e8572a; }
+  .demarche-section { background: #fbfaf6; }
+  .demarche-detail {
+    max-width: none;
+    padding: clamp(1.5rem, 4vw, 3rem) !important;
+    border-top: 5px solid #e8572a !important;
+    border-radius: 18px !important;
+    box-shadow: 0 14px 36px rgba(10, 55, 73, .09) !important;
+  }
+  .demarche-content { width: 100%; max-width: none; margin: 0; font-size: 1.04rem; line-height: 1.75; }
+  .demarche-content :global(h2), .demarche-content :global(h3) {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    margin: 2rem 0 .8rem;
+    color: #0a4660;
+    line-height: 1.2;
+  }
+  .demarche-content :global(h2) { font-size: clamp(1.1rem, 1.8vw, 1.4rem); white-space: nowrap; }
+  .demarche-content :global(h3) { font-size: 1.1rem; }
+  .demarche-content :global(h2)::before, .demarche-content :global(h3)::before {
+    content: '✓';
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 2.15rem;
+    height: 2.15rem;
+    border-radius: 10px;
+    color: #e8572a;
+    background: #eaf3f5;
+    font-weight: 800;
+  }
+  .demarche-content :global(ul), .demarche-content :global(ol) { padding-left: 1.35rem; }
+  .demarche-content :global(li) { margin: .55rem 0; }
+  .demarche-content :global(p) { width: 100%; max-width: none; }
+  @media (max-width: 600px) {
+    .demarche-content :global(h2) { white-space: normal; }
+  }
+</style>

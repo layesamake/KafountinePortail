@@ -14,25 +14,6 @@ export interface PortalService {
   link: string;
   parent: number;
   menu_order: number;
-  /** Champs du formulaire Service municipal v2 (snippet « Service municipal v2 »). */
-  service?: {
-    utilite: string;
-    documents: string[];
-  };
-}
-
-/** Présentation d'un service : champ 03 du formulaire v2, sinon l'ancien extrait ou contenu. */
-export function serviceUtilite(service: PortalService): string {
-  const utilite = service.service?.utilite?.trim();
-  if (utilite) return utilite;
-  const legacy = stripHtml(service.excerpt?.rendered || '') || stripHtml(service.content?.rendered || '');
-  return legacy
-    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)))
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&rsquo;/g, '’')
-    .replace(/&quot;/g, '"')
-    .replace(/&amp;/g, '&');
 }
 
 export interface PortalPerson {
@@ -51,13 +32,6 @@ export interface PortalCommission {
   excerpt: { rendered: string; protected: boolean };
 }
 
-export interface PortalSessionDocument {
-  categorie?: 'Délibération' | 'Compte rendu' | 'Convocation' | 'Autre' | string;
-  nom?: string;
-  numero?: string;
-  fichier?: { url?: string } | string | false | null;
-}
-
 export interface PortalSession {
   id: number;
   date: string;
@@ -65,27 +39,6 @@ export interface PortalSession {
   title: { rendered: string };
   content: { rendered: string; protected: boolean };
   excerpt: { rendered: string; protected: boolean };
-  acf?: {
-    type_session?: string;
-    date_session?: string;
-    heure_session?: string;
-    lieu_session?: string;
-    ordre_du_jour?: string;
-    statut_session?: string;
-    documents_session?: PortalSessionDocument[] | false;
-  };
-}
-
-export function sessionDate(session: PortalSession): string {
-  const raw = session.acf?.date_session;
-  return raw && /^\d{8}$/.test(raw) ? `${raw.slice(0, 4)}-${raw.slice(4, 6)}-${raw.slice(6, 8)}` : raw || session.date.slice(0, 10);
-}
-
-export function sessionDocuments(session: PortalSession) {
-  const docs = Array.isArray(session.acf?.documents_session) ? session.acf.documents_session : [];
-  return docs
-    .map((doc) => ({ ...doc, url: typeof doc.fichier === 'string' ? doc.fichier : doc.fichier ? doc.fichier.url : undefined }))
-    .filter((doc) => doc.url);
 }
 
 export interface PortalProject {
@@ -95,58 +48,6 @@ export interface PortalProject {
   content: { rendered: string; protected: boolean };
   excerpt: { rendered: string; protected: boolean };
   ck_zone?: number[];
-  ck_theme?: number[];
-  acf?: {
-    statut_projet?: 'À faire' | 'En cours' | 'Terminé' | string;
-    priorite_urgente?: boolean;
-    date_demarrage?: string;
-    date_fin?: string;
-    financement?: string;
-    budget_total?: number | string | null;
-    maitre_ouvrage?: string;
-    etapes_avancement?: string;
-    objectifs?: string;
-    document_reference?: { url?: string; title?: string; filename?: string } | string | false | null;
-    reference_document?: string;
-    villages?: { id: number; name: string; slug: string }[];
-    thematiques?: { id: number; name: string; slug: string }[];
-  } | unknown[];
-}
-
-export interface PortalProjectDetails {
-  statut?: string;
-  urgent: boolean;
-  demarrage?: string;
-  fin?: string;
-  financement?: string;
-  budget?: string;
-  maitreOuvrage?: string;
-  etapes?: string;
-  objectifs?: string;
-  reference?: string;
-  thematiques: string[];
-  document?: { url: string; label: string };
-}
-
-export function projectDetails(project: PortalProject): PortalProjectDetails {
-  const acf = Array.isArray(project.acf) ? {} : project.acf ?? {};
-  const budget = acf.budget_total === '' || acf.budget_total == null ? undefined : Number(acf.budget_total);
-  const doc = acf.document_reference;
-  const url = typeof doc === 'string' ? doc : doc ? doc.url : undefined;
-  return {
-    statut: acf.statut_projet || undefined,
-    urgent: Boolean(acf.priorite_urgente),
-    demarrage: acf.date_demarrage || undefined,
-    fin: acf.date_fin || undefined,
-    financement: acf.financement || undefined,
-    budget: budget !== undefined && Number.isFinite(budget) ? `${new Intl.NumberFormat('fr-FR').format(budget)} FCFA` : undefined,
-    maitreOuvrage: acf.maitre_ouvrage || undefined,
-    etapes: acf.etapes_avancement || undefined,
-    objectifs: acf.objectifs || undefined,
-    reference: acf.reference_document || undefined,
-    thematiques: Array.isArray(acf.thematiques) ? acf.thematiques.map((theme) => theme.name) : [],
-    document: url ? { url, label: (typeof doc === 'object' && doc && (doc.title || doc.filename)) || 'Document de référence' } : undefined,
-  };
 }
 
 export interface PortalMarket {
@@ -158,33 +59,6 @@ export interface PortalMarket {
   excerpt: { rendered: string; protected: boolean };
   link: string;
   ck_zone?: number[];
-  marche?: PortalMarketFields;
-}
-
-export interface PortalMarketFile {
-  id: number;
-  url: string;
-  title: string;
-  filename: string;
-  filesize: number;
-}
-
-export interface PortalMarketFields {
-  reference: string;
-  objet: string;
-  service: { id: number; title: string; slug: string } | null;
-  natures: { value: string; label: string; piece: PortalMarketFile | null }[];
-  autre_precision: string;
-  date_limite: string;
-  montant: string;
-  lieu_depot: string;
-  dossier: PortalMarketFile | null;
-  resultat: string;
-  date_publication: string;
-  reference_source: string;
-  precision_zone: string;
-  villages: { id: number; name: string; slug: string }[];
-  thematiques: { id: number; name: string; slug: string }[];
 }
 
 export interface PortalEvent {
@@ -197,29 +71,6 @@ export interface PortalEvent {
   ck_zone?: number[];
 }
 
-export type AlertPriority = 'information' | 'important' | 'urgent';
-
-export interface PortalAlertTerm {
-  id: number;
-  name: string;
-  slug: string;
-}
-
-/** Champs du formulaire « Alerte municipale » (snippet CMS n°11, clé REST `alerte`). */
-export interface PortalAlertFields {
-  priorite?: AlertPriority | string;
-  statut?: 'en_cours' | 'levee' | string;
-  consignes?: string;
-  /** Heure locale de Kafountine (UTC), format `Y-m-d H:i:s`. */
-  date_debut?: string;
-  date_fin?: string;
-  source?: string;
-  service_emetteur?: string;
-  precision_zone?: string;
-  villages?: PortalAlertTerm[];
-  thematiques?: PortalAlertTerm[];
-}
-
 export interface PortalAlert {
   id: number;
   slug: string;
@@ -228,8 +79,6 @@ export interface PortalAlert {
   content: { rendered: string; protected: boolean };
   excerpt: { rendered: string; protected: boolean };
   ck_zone?: number[];
-  ck_theme?: number[];
-  alerte?: PortalAlertFields;
 }
 
 export interface PortalActualite {
@@ -263,30 +112,12 @@ export interface PortalDemarche {
   content: { rendered: string; protected: boolean };
   excerpt: { rendered: string; protected: boolean };
   ck_famille_demarche?: number[];
-  demarche?: PortalDemarcheFields;
-}
-
-export interface PortalDemarcheOption {
-  value: string;
-  label: string;
-}
-
-/** Champs du formulaire « Démarche administrative v2 » (objet REST `demarche`). */
-export interface PortalDemarcheFields {
-  prestation: { id: number; name: string; slug: string } | null;
-  service: { id: number; title: string; slug: string } | null;
-  beneficiaires_conditions: string;
-  pieces_statut: PortalDemarcheOption | null;
-  pieces: string[];
-  mode_depot: PortalDemarcheOption | null;
-  modalites_depot: string;
-  cout_type: PortalDemarcheOption | null;
-  cout_montant: number | null;
-  cout_bareme: string;
-  delai_type: PortalDemarcheOption | null;
-  delai_valeur: string;
-  delai_precision: string;
-  remise: PortalDemarcheOption[];
+  acf?: {
+    service_responsable?: string;
+    cout?: string;
+    delai?: string;
+    modalite_retrait?: string;
+  };
 }
 
 export interface PortalDocument {
@@ -327,7 +158,6 @@ export interface PortalSettings {
   address: string;
   telephone: string;
   email: string;
-  facebook: string;
   hours: Array<{ day: string; value: string }>;
   quickActions: PortalQuickAction[];
 }
@@ -342,7 +172,6 @@ const fallbackSettings: PortalSettings = {
   address: 'Mairie de Kafountine, Sénégal',
   telephone: 'Coordonnées à confirmer',
   email: 'Adresse e-mail à confirmer',
-  facebook: 'https://www.facebook.com/profile.php?id=61597129237995',
   hours: [
     { day: 'Lundi — vendredi', value: '08:00 — 17:00' },
     { day: 'Samedi — dimanche', value: 'Fermé' },
@@ -401,7 +230,6 @@ interface PortalSettingsResponse {
   address?: string;
   telephone?: string;
   email?: string;
-  facebook?: string;
   hours?: Array<{ day?: string; value?: string }>;
 }
 
@@ -425,7 +253,6 @@ export async function getPortalSettings(): Promise<PortalSettings> {
     address: remote.address?.trim() || fallbackSettings.address,
     telephone: remote.telephone?.trim() || fallbackSettings.telephone,
     email: remote.email?.trim() || fallbackSettings.email,
-    facebook: remote.facebook?.trim() || fallbackSettings.facebook,
     hours: hours.length > 0 ? hours : fallbackSettings.hours,
   };
 }
@@ -470,34 +297,12 @@ export async function getPortalEvents(): Promise<PortalEvent[]> {
   return Array.isArray(events) ? events : [];
 }
 
-/** Convertit une date ACF `Y-m-d H:i:s` (heure de Kafountine = UTC) en Date. */
-export function parseAlertDate(value?: string): Date | null {
-  if (!value) return null;
-  const date = new Date(`${value.trim().replace(' ', 'T')}Z`);
-  return Number.isNaN(date.getTime()) ? null : date;
-}
-
-const ALERT_PRIORITY_RANK: Record<string, number> = { urgent: 0, important: 1, information: 2 };
-
-/** Une alerte est active tant qu’elle n’est pas « Levée » et que sa date de fin n’est pas passée. */
-export function isAlertActive(alert: PortalAlert, now = new Date()): boolean {
-  if (alert.alerte?.statut === 'levee') return false;
-  const end = parseAlertDate(alert.alerte?.date_fin);
-  return !end || end.getTime() > now.getTime();
-}
-
-export async function getPortalAlerts(options: { includeInactive?: boolean } = {}): Promise<PortalAlert[]> {
+export async function getPortalAlerts(): Promise<PortalAlert[]> {
   const alerts = await fetchCmsJson<PortalAlert[]>('/wp-json/wp/v2/ck_alerte?per_page=100&orderby=date&order=desc');
-  if (!Array.isArray(alerts)) return [];
-  const list = options.includeInactive ? alerts : alerts.filter((alert) => isAlertActive(alert));
-  // Les alertes urgentes d’abord, puis les plus récentes.
-  return list
-    .map((alert, index) => ({ alert, index }))
-    .sort((a, b) => (ALERT_PRIORITY_RANK[a.alert.alerte?.priorite ?? ''] ?? 2) - (ALERT_PRIORITY_RANK[b.alert.alerte?.priorite ?? ''] ?? 2) || a.index - b.index)
-    .map(({ alert }) => alert);
+  return Array.isArray(alerts) ? alerts : [];
 }
 
-export async function getPortalActualites(options: { showExpiredFallback?: boolean } = {}): Promise<PortalActualite[]> {
+export async function getPortalActualites(): Promise<PortalActualite[]> {
   const actualites = await fetchCmsJson<PortalActualite[]>('/wp-json/wp/v2/actualites?per_page=12&orderby=date&order=desc');
   if (!Array.isArray(actualites)) return [];
 
@@ -505,17 +310,12 @@ export async function getPortalActualites(options: { showExpiredFallback?: boole
   const isFeatured = (value: boolean | string | undefined): boolean =>
     value === true || value === '1' || value === 'true' || value === 'oui' || value === 'yes';
 
-  const sorted = actualites
-    .sort((a, b) => Number(isFeatured(b.acf?.a_la_une)) - Number(isFeatured(a.acf?.a_la_une)));
-  const active = sorted
+  return actualites
     .filter((actualite) => {
       const expiration = actualite.acf?.date_expiration;
       return !expiration || Number.isNaN(Date.parse(expiration)) || Date.parse(expiration) >= now;
-    });
-
-  // L’accueil doit rester informatif si toutes les actualités ont dépassé leur date
-  // d’expiration. Les pages d’archives continuent, elles, à respecter ce filtre.
-  return active.length > 0 || !options.showExpiredFallback ? active : sorted;
+    })
+    .sort((a, b) => Number(isFeatured(b.acf?.a_la_une)) - Number(isFeatured(a.acf?.a_la_une)));
 }
 
 export async function getPortalDemarches(): Promise<PortalDemarche[]> {
@@ -619,7 +419,7 @@ export async function getPortalSearchEntries(): Promise<PortalSearchEntry[]> {
     })),
     ...markets.map((market) => ({
       title: searchText(market.title),
-      excerpt: searchText(market.excerpt) || searchText(market.content) || [market.marche?.reference, searchText({ rendered: market.marche?.objet ?? '' })].filter(Boolean).join(' · ').slice(0, 220),
+      excerpt: searchText(market.excerpt) || searchText(market.content),
       type: 'Marché public',
       href: `/transparence/marches/${market.slug}/`,
     })),
@@ -637,7 +437,7 @@ export async function getPortalSearchEntries(): Promise<PortalSearchEntry[]> {
     })),
     ...alerts.map((alert) => ({
       title: searchText(alert.title),
-      excerpt: searchText(alert.excerpt) || searchText(alert.content) || (alert.alerte?.consignes ?? '').slice(0, 220),
+      excerpt: searchText(alert.excerpt) || searchText(alert.content),
       type: 'Alerte communale',
       href: '/participer/',
     })),
